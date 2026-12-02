@@ -24,9 +24,9 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
     reader.onload = function(event) {
         const img = new Image();
         img.onload = function() {
-            // Comprimir imagen a 400px
+            // 🚀 COMPRESIÓN EXTREMA (300px de ancho, 50% de calidad)
             const canvas = document.createElement('canvas');
-            const MAX_SIZE = 400; 
+            const MAX_SIZE = 300; 
             let width = img.width;
             let height = img.height;
 
@@ -42,7 +42,7 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
             
-            const compressedBase64 = canvas.toDataURL('image/jpeg', 0.6);
+            const compressedBase64 = canvas.toDataURL('image/jpeg', 0.5);
             
             const payload = {
                 correo: form.correo.value,
@@ -56,23 +56,22 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
                 firma_nombre: file.name.replace(/\.[^/.]+$/, "") + ".jpg"
             };
 
-            // 🚀 AQUÍ ESTÁ EL TRUCO: keepalive evita que se cancele el envío
+            // Enviamos y esperamos respuesta (tardará ~1.5 segundos por la compresión)
             fetch(URL_GOOGLE_SCRIPT, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(payload),
-                keepalive: true 
+                body: JSON.stringify(payload)
             })
             .then(res => res.json())
             .then(data => {
                 if (data.result === 'success') {
                     window.location.href = 'exito.html';
                 } else {
-                    throw new Error("Error del servidor");
+                    throw new Error(data.error || "Error del servidor");
                 }
             })
             .catch(error => {
-                alert('Error al enviar. Revisa tu conexión.');
+                alert('❌ Error: ' + error.message);
                 btn.disabled = false;
                 btn.textContent = 'Enviar';
             });
