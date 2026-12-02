@@ -31,7 +31,6 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
   reader.onload = function (event) {
     const img = new Image();
     img.onload = function () {
-      // Comprimir imagen a máximo 400px para envío rápido y liviano
       const canvas = document.createElement('canvas');
       const MAX_SIZE = 400;
       let width = img.width;
@@ -77,7 +76,7 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
         })
         .then(function (data) {
           if (data.result === 'success') {
-            window.location.href = 'exito.html';
+            window.location.replace('exito.html');
           } else {
             throw new Error(data.error || 'Error del servidor');
           }
