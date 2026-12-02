@@ -15,6 +15,7 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
     const fileInput = form.querySelector('input[type="file"]');
     const file = fileInput.files[0];
 
+    // Validar peso máximo (10MB)
     if (file && file.size > 10 * 1024 * 1024) {
         mensaje.style.color = 'red';
         mensaje.textContent = 'El archivo supera los 10MB.';
@@ -27,6 +28,7 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
     reader.onload = function(event) {
         const base64String = event.target.result;
         
+        // Aquí armamos el paquete con TODOS los datos
         const payload = {
             correo: form.correo.value,
             razon_social: form.razon_social.value,
@@ -51,13 +53,17 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
 
 function enviarDatos(payload, btn, mensaje, form) {
     fetch(URL_GOOGLE_SCRIPT, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ accion: 'procesar' }),
-      keepalive: true
+        method: 'POST',
+        // Quitamos el 'no-cors' para poder leer la respuesta de Google
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        // Enviamos la variable 'payload' completa, NO un texto fijo
+        body: JSON.stringify(payload) 
     })
-    .then(res => res.json())
+    .then(res => {
+        // Validar si la respuesta del servidor es correcta
+        if (!res.ok) throw new Error("Error en el servidor de Google");
+        return res.json();
+    })
     .then(data => {
         if (data.result === 'success') {
             // 🚀 REDIRECCIÓN A LA PÁGINA DE ÉXITO
