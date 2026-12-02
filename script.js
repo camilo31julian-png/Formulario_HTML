@@ -24,7 +24,7 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
     reader.onload = function(event) {
         const img = new Image();
         img.onload = function() {
-            // 🚀 OPTIMIZACIÓN EXTREMA: Imagen a 400px (reduce el peso a ~20KB)
+            // Comprimir imagen a 400px
             const canvas = document.createElement('canvas');
             const MAX_SIZE = 400; 
             let width = img.width;
@@ -56,22 +56,31 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
                 firma_nombre: file.name.replace(/\.[^/.]+$/, "") + ".jpg"
             };
 
-            // 🚀 ENVIAR SIN ESPERAR RESPUESTA (Fire and forget)
+            // 🚀 AQUÍ ESTÁ EL TRUCO: keepalive evita que se cancele el envío
             fetch(URL_GOOGLE_SCRIPT, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(payload) 
-            }).catch(err => console.log("Error en segundo plano:", err));
-
-            // 🚀 REDIRECCIÓN INSTANTÁNEA (Ocurre en 0.5 segundos)
-            window.location.href = 'exito.html';
+                body: JSON.stringify(payload),
+                keepalive: true 
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.result === 'success') {
+                    window.location.href = 'exito.html';
+                } else {
+                    throw new Error("Error del servidor");
+                }
+            })
+            .catch(error => {
+                alert('Error al enviar. Revisa tu conexión.');
+                btn.disabled = false;
+                btn.textContent = 'Enviar';
+            });
         };
         img.src = event.target.result;
     };
 
     if (file) {
         reader.readAsDataURL(file);
-    } else {
-        window.location.href = 'exito.html'; 
     }
 });
