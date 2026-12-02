@@ -24,7 +24,7 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
     reader.onload = function(event) {
         const img = new Image();
         img.onload = function() {
-            // 🚀 COMPRESIÓN EXTREMA (300px de ancho, 50% de calidad)
+            // COMPRESIÓN: 300px máximo
             const canvas = document.createElement('canvas');
             const MAX_SIZE = 300; 
             let width = img.width;
@@ -56,11 +56,10 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
                 firma_nombre: file.name.replace(/\.[^/.]+$/, "") + ".jpg"
             };
 
-            // Enviamos y esperamos respuesta (tardará ~1.5 segundos por la compresión)
             fetch(URL_GOOGLE_SCRIPT, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(payload)
+                body: JSON.stringify(payload) 
             })
             .then(res => res.json())
             .then(data => {
@@ -71,7 +70,7 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
                 }
             })
             .catch(error => {
-                alert('❌ Error: ' + error.message);
+                alert('❌ Error al enviar: ' + error.message);
                 btn.disabled = false;
                 btn.textContent = 'Enviar';
             });
