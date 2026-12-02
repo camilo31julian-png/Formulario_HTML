@@ -8,6 +8,7 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
   const fileInput = form.querySelector('input[type="file"]');
   const file = fileInput ? fileInput.files[0] : null;
 
+  // Validación rápida en cliente: si falla, no registra y no muestra alerta
   const correo = form.correo.value.trim();
   const razonSocial = form.razon_social.value.trim();
   const tipoDocumento = form.tipo_documento.value.trim();
@@ -81,6 +82,7 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
             window.location.href = 'exito.html';
             return;
           }
+          // Si falla validación en backend: no registra y no muestra alerta
           btn.disabled = false;
           btn.textContent = 'Enviar';
         })
