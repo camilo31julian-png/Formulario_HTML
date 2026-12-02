@@ -56,7 +56,7 @@ function enviarDatos(payload, btn, mensaje, form) {
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ accion: 'procesar' }),
       keepalive: true
-    });
+    })
     .then(res => res.json())
     .then(data => {
         if (data.result === 'success') {
