@@ -51,10 +51,12 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
 
 function enviarDatos(payload, btn, mensaje, form) {
     fetch(URL_GOOGLE_SCRIPT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-    })
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ accion: 'procesar' }),
+      keepalive: true
+    });
     .then(res => res.json())
     .then(data => {
         if (data.result === 'success') {
