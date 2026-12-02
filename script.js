@@ -15,7 +15,6 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
     const fileInput = form.querySelector('input[type="file"]');
     const file = fileInput.files[0];
 
-    // Validar peso máximo (10MB)
     if (file && file.size > 10 * 1024 * 1024) {
         mensaje.style.color = 'red';
         mensaje.textContent = 'El archivo supera los 10MB.';
@@ -26,22 +25,49 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
 
     const reader = new FileReader();
     reader.onload = function(event) {
-        const base64String = event.target.result;
-        
-        // Aquí armamos el paquete con TODOS los datos
-        const payload = {
-            correo: form.correo.value,
-            razon_social: form.razon_social.value,
-            tipo_documento: form.tipo_documento.value,
-            numero_documento: form.numero_documento.value,
-            lugar_expedicion: form.lugar_expedicion.value,
-            nombre_completo: form.nombre_completo.value,
-            cargo: form.cargo.value,
-            firma_base64: base64String,
-            firma_nombre: file.name
-        };
+        const img = new Image();
+        img.onload = function() {
+            // 🚀 OPTIMIZACIÓN: Comprimir la imagen antes de enviarla
+            const canvas = document.createElement('canvas');
+            const MAX_WIDTH = 600; // Tamaño más que suficiente para una firma
+            const MAX_HEIGHT = 600;
+            let width = img.width;
+            let height = img.height;
 
-        enviarDatos(payload, btn, mensaje, form);
+            if (width > height) {
+                if (width > MAX_WIDTH) {
+                    height *= MAX_WIDTH / width;
+                    width = MAX_WIDTH;
+                }
+            } else {
+                if (height > MAX_HEIGHT) {
+                    width *= MAX_HEIGHT / height;
+                    height = MAX_HEIGHT;
+                }
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            
+            // Convertir a JPEG con 70% de calidad
+            const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+            
+            const payload = {
+                correo: form.correo.value,
+                razon_social: form.razon_social.value,
+                tipo_documento: form.tipo_documento.value,
+                numero_documento: form.numero_documento.value,
+                lugar_expedicion: form.lugar_expedicion.value,
+                nombre_completo: form.nombre_completo.value,
+                cargo: form.cargo.value,
+                firma_base64: compressedBase64,
+                firma_nombre: file.name.replace(/\.[^/.]+$/, "") + ".jpg"
+            };
+
+            enviarDatos(payload, btn, mensaje, form);
+        };
+        img.src = event.target.result;
     };
 
     if (file) {
@@ -54,19 +80,15 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
 function enviarDatos(payload, btn, mensaje, form) {
     fetch(URL_GOOGLE_SCRIPT, {
         method: 'POST',
-        // Quitamos el 'no-cors' para poder leer la respuesta de Google
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        // Enviamos la variable 'payload' completa, NO un texto fijo
         body: JSON.stringify(payload) 
     })
     .then(res => {
-        // Validar si la respuesta del servidor es correcta
-        if (!res.ok) throw new Error("Error en el servidor de Google");
+        if (!res.ok) throw new Error("Error en el servidor");
         return res.json();
     })
     .then(data => {
         if (data.result === 'success') {
-            // 🚀 REDIRECCIÓN A LA PÁGINA DE ÉXITO
             window.location.href = 'exito.html';
         } else {
             throw new Error(data.error || 'Error desconocido');
