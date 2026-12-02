@@ -1,46 +1,54 @@
-// ⚠️ IMPORTANTE: Reemplaza esta URL con la de tu despliegue activo de Google Apps Script.
 const URL_GOOGLE_SCRIPT = 'https://script.google.com/macros/s/AKfycbyM8eCuLyO0eDamk58hDXeKzXrNuOZWj8bX8Z0NiyzfhZ5IfHXuiPbuigfBT7BsDwqeMQ/exec';
 
-document.getElementById('formularioCredenciales').addEventListener('submit', function (e) {
+document.getElementById('formularioCredenciales').addEventListener('submit', function(e) {
   e.preventDefault();
 
   const btn = document.getElementById('btnEnviar');
   const form = e.target;
+  const fileInput = form.querySelector('input[type="file"]');
+  const file = fileInput ? fileInput.files[0] : null;
+
+  // Validación rápida en cliente: si falla, no registra y no muestra alerta
+  const correo = form.correo.value.trim();
+  const razonSocial = form.razon_social.value.trim();
+  const tipoDocumento = form.tipo_documento.value.trim();
+  const numeroDocumento = form.numero_documento.value.replace(/\D/g, '').trim();
+  const lugarExpedicion = form.lugar_expedicion.value.trim();
+  const nombreCompleto = form.nombre_completo.value.trim();
+  const cargo = form.cargo.value.trim();
+
+  if (
+    !correo ||
+    !razonSocial ||
+    !tipoDocumento ||
+    !numeroDocumento ||
+    !lugarExpedicion ||
+    !nombreCompleto ||
+    !cargo ||
+    !file ||
+    !file.type.startsWith('image/') ||
+    file.size > 10 * 1024 * 1024
+  ) {
+    return;
+  }
 
   btn.disabled = true;
   btn.textContent = 'Enviando...';
 
-  const fileInput = form.querySelector('input[type="file"]');
-  const file = fileInput && fileInput.files ? fileInput.files[0] : null;
-
-  if (!file) {
-    alert('Por favor selecciona una imagen de tu firma.');
-    btn.disabled = false;
-    btn.textContent = 'Enviar';
-    return;
-  }
-
-  if (file.size > 10 * 1024 * 1024) {
-    alert('El archivo supera los 10MB.');
-    btn.disabled = false;
-    btn.textContent = 'Enviar';
-    return;
-  }
-
   const reader = new FileReader();
-  reader.onload = function (event) {
+  reader.onload = function(event) {
     const img = new Image();
-    img.onload = function () {
+    img.onload = function() {
       const canvas = document.createElement('canvas');
       const MAX_SIZE = 400;
       let width = img.width;
       let height = img.height;
 
       if (width > height && width > MAX_SIZE) {
-        height = Math.round((height * MAX_SIZE) / width);
+        height *= MAX_SIZE / width;
         width = MAX_SIZE;
       } else if (height > MAX_SIZE) {
-        width = Math.round((width * MAX_SIZE) / height);
+        width *= MAX_SIZE / height;
         height = MAX_SIZE;
       }
 
@@ -52,13 +60,13 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
       const compressedBase64 = canvas.toDataURL('image/jpeg', 0.6);
 
       const payload = {
-        correo: form.correo.value,
-        razon_social: form.razon_social.value,
-        tipo_documento: form.tipo_documento.value,
-        numero_documento: form.numero_documento.value,
-        lugar_expedicion: form.lugar_expedicion.value,
-        nombre_completo: form.nombre_completo.value,
-        cargo: form.cargo.value,
+        correo: correo,
+        razon_social: razonSocial,
+        tipo_documento: tipoDocumento,
+        numero_documento: numeroDocumento,
+        lugar_expedicion: lugarExpedicion,
+        nombre_completo: nombreCompleto,
+        cargo: cargo,
         firma_base64: compressedBase64,
         firma_nombre: file.name.replace(/\.[^/.]+$/, '') + '.jpg'
       };
@@ -68,28 +76,23 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       })
-        .then(function (res) {
-          if (!res.ok) {
-            throw new Error('Error de red al comunicarse con el servidor.');
-          }
-          return res.json();
-        })
-        .then(function (data) {
+        .then(res => res.json())
+        .then(data => {
           if (data.result === 'success') {
-            window.location.replace('exito.html');
-          } else {
-            throw new Error(data.error || 'Error del servidor');
+            window.location.href = 'exito.html';
+            return;
           }
+          // Si falla validación en backend: no registra y no muestra alerta
+          btn.disabled = false;
+          btn.textContent = 'Enviar';
         })
-        .catch(function (error) {
-          alert('❌ Error al enviar: ' + error.message);
+        .catch(() => {
           btn.disabled = false;
           btn.textContent = 'Enviar';
         });
     };
 
-    img.onerror = function () {
-      alert('❌ No se pudo leer la imagen seleccionada. Intenta con otro archivo JPG o PNG.');
+    img.onerror = function() {
       btn.disabled = false;
       btn.textContent = 'Enviar';
     };
@@ -97,8 +100,7 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
     img.src = event.target.result;
   };
 
-  reader.onerror = function () {
-    alert('❌ Error al cargar el archivo.');
+  reader.onerror = function() {
     btn.disabled = false;
     btn.textContent = 'Enviar';
   };
