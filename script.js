@@ -53,11 +53,16 @@ document.getElementById('formularioCredenciales').addEventListener('submit', fun
       }
 
       canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, width, height);
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
 
-      const compressedBase64 = canvas.toDataURL('image/jpeg', 0.6);
+            // 👇 Fondo blanco para que los PNG transparentes no salgan con fondo negro en JPEG
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const compressedBase64 = canvas.toDataURL('image/jpeg', 0.6);
 
       const payload = {
         correo: correo,
